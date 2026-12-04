@@ -3,5 +3,6 @@
     <File Path="MiListaEnlazada.cs" />
     <File Path="Nodoo.cs" />
   </Folder>
-  <Project Path="ListaEnlazada.Logica/ListaEnlazada.Logica.csproj" />
+  <Project Path="ListaEnlazada.Logica.UI/ListaEnlazada.Logica.UI.csproj" Id="3352886b-2b3f-4587-bba7-5277297c3548" />
+  <Project Path="ListaEnlazada.Logica/ListaEnlazada.Logica.csproj" Id="964d36e4-b3f0-4658-b053-a9809f044a7c" />
 </Solution>
