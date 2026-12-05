@@ -9,8 +9,8 @@ namespace ListaEnlazada.Logica
 {
     public class MiListaEnlazada
     {
-        private Nodo _inicio;
-        private Nodo _fin;
+        private Nodoo _inicio;
+        private Nodoo _fin;
         private int _cant;
         private int _comp;
 
@@ -28,7 +28,7 @@ namespace ListaEnlazada.Logica
 
         public void Agregar(int num)
         {
-            Nodo nvo = new Nodo(num);
+            Nodoo nvo = new Nodoo(num);
             if (vacia)
             {
                 _inicio = nvo;
@@ -50,7 +50,7 @@ namespace ListaEnlazada.Logica
                 return;
             }
 
-            Nodo nvo = new Nodo(num);
+            Nodoo nvo = new Nodoo(num);
             if (posic <= 0)
             {
                 nvo.Siguiente = _inicio;
@@ -58,7 +58,7 @@ namespace ListaEnlazada.Logica
             }
             else
             {
-                Nodo ant = ObtenerNodo(posic - 1);
+                Nodoo ant = ObtenerNodo(posic - 1);
                 nvo.Siguiente = ant.Siguiente;
                 ant.Siguiente = nvo;
             }
@@ -87,8 +87,8 @@ namespace ListaEnlazada.Logica
             }
             else
             {
-                Nodo ant = ObtenerNodo(posic - 1);
-                Nodo elim = ant.Siguiente;
+                Nodoo ant = ObtenerNodo(posic - 1);
+                Nodoo elim = ant.Siguiente;
                 ant.Siguiente = elim.Siguiente;
                 if (elim == _fin)
                 {
@@ -108,7 +108,7 @@ namespace ListaEnlazada.Logica
 
             StringBuilder sal = new StringBuilder();
             int cont = 0;
-            Nodo act = _inicio;
+            Nodoo act = _inicio;
             while (act != null)
             {
                 sal.Append(' ').Append(act.Dato).Append('\t');
@@ -123,9 +123,9 @@ namespace ListaEnlazada.Logica
             return sal.ToString();
         }
 
-        private Nodo ObtenerNodo(int posic)
+        private Nodoo ObtenerNodo(int posic)
         {
-            Nodo act = _inicio;
+            Nodoo act = _inicio;
             for (int i = 0; i < posic; i++)
             {
                 act = act.Siguiente;
@@ -158,7 +158,7 @@ namespace ListaEnlazada.Logica
         public MiListaEnlazada ObtenerPares()
         {
             MiListaEnlazada pares = new MiListaEnlazada();
-            Nodo act = _inicio;
+            Nodoo act = _inicio;
             while (act != null)
             {
                 if (EsPar(act.Dato))
@@ -173,7 +173,7 @@ namespace ListaEnlazada.Logica
         public MiListaEnlazada ObtenerPrimos()
         {
             MiListaEnlazada primos = new MiListaEnlazada();
-            Nodo act = _inicio;
+            Nodoo act = _inicio;
             while (act != null)
             {
                 if (EsPrimo(act.Dato))
@@ -189,8 +189,8 @@ namespace ListaEnlazada.Logica
         //aca elimina el  valor 
         public bool EliminarValor(int val)
         {
-            Nodo primero = null;
-            Nodo nuevo = _inicio;
+            Nodoo primero = null;
+            Nodoo nuevo = _inicio;
 
             while (nuevo != null)
             {
@@ -224,7 +224,7 @@ namespace ListaEnlazada.Logica
             {
                 return false;
             }
-            Nodo act = ObtenerNodo(posic);
+            Nodoo act = ObtenerNodo(posic);
             act.Dato = nvoValor;
             return true;
         }
@@ -258,7 +258,7 @@ namespace ListaEnlazada.Logica
         //recorree nodo por nodo
         public int BusquedaSecuencial(int val)
         {
-            Nodo act = _inicio;
+            Nodoo act = _inicio;
             int posic = 0;
             while (act != null)
             {
@@ -277,7 +277,7 @@ namespace ListaEnlazada.Logica
         {
             //agg comp al inicio 
             _comp = 0;
-            Nodo act = _inicio;
+            Nodoo act = _inicio;
             int posic = 0;
             while (act != null)
             {
@@ -296,7 +296,7 @@ namespace ListaEnlazada.Logica
         public MiListaEnlazada BuscarTodos(int val)
         {
             MiListaEnlazada posiciones = new MiListaEnlazada();
-            Nodo act = _inicio;
+            Nodoo act = _inicio;
             int posic = 0;
             while (act != null)
             {
@@ -316,7 +316,7 @@ namespace ListaEnlazada.Logica
         public string ComoTexto()
         {
             StringBuilder sal = new StringBuilder();
-            Nodo act = _inicio;
+            Nodoo act = _inicio;
             // while (act != null)//cambiar para que solo se muestren
 
             int count = 0;
@@ -356,7 +356,7 @@ namespace ListaEnlazada.Logica
             while (camb)
             {
                 camb = false;
-                Nodo act = _inicio;
+                Nodoo act = _inicio;
                 for (int i = 0; i < lim - 1; i++)
                 {
                     if (act.Dato > act.Siguiente.Dato)
@@ -373,11 +373,11 @@ namespace ListaEnlazada.Logica
         //en cada recorrido busca el valor min y lo pone al inicio de lo que falta ordenar
         public void OrdenamientoSeleccion()
         {
-            Nodo i = _inicio;
+            Nodoo i = _inicio;
             while (i != null)
             {
-                Nodo min = i;
-                Nodo j = i.Siguiente;
+                Nodoo min = i;
+                Nodoo j = i.Siguiente;
                 while (j != null)
                 {
                     if (j.Dato < min.Dato)
@@ -403,12 +403,12 @@ namespace ListaEnlazada.Logica
                 return;
             }
 
-            Nodo ord = null;
-            Nodo act = _inicio;
+            Nodoo ord = null;
+            Nodoo act = _inicio;
 
             while (act != null)
             {
-                Nodo sig = act.Siguiente; //se guarda el siguiente antes de mover el nodo
+                Nodoo sig = act.Siguiente; //se guarda el siguiente antes de mover el nodo
 
                 if (ord == null || act.Dato < ord.Dato)
                 {
@@ -419,7 +419,7 @@ namespace ListaEnlazada.Logica
                 else
                 {
                     //se busca el nodo después del cual debe ir
-                    Nodo aux = ord;
+                    Nodoo aux = ord;
                     while (aux.Siguiente != null && aux.Siguiente.Dato <= act.Dato)
                     {
                         aux = aux.Siguiente;
@@ -433,7 +433,7 @@ namespace ListaEnlazada.Logica
             _inicio = ord;
 
             //como el orden cambió, se busca de nuevo el último nodo
-            Nodo ult = _inicio;
+            Nodoo ult = _inicio;
             while (ult.Siguiente != null)
             {
                 ult = ult.Siguiente;
@@ -442,7 +442,7 @@ namespace ListaEnlazada.Logica
         }
 
         //cambia los datos de dos nodos
-        private void Intercambiar(Nodo a, Nodo b)
+        private void Intercambiar(Nodoo a, Nodoo b)
         {
             int x = a.Dato;
             a.Dato = b.Dato;

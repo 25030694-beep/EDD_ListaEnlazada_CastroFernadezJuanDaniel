@@ -4,10 +4,10 @@
     {
      
             public int Dato;
-            public Nodo Siguiente;
+            public Nodoo Siguiente;
 
 
-            public Nodo(int dato)//aca es el constrctor principal arturo 
+            public Nodoo(int dato)//aca es el constrctor principal arturo 
             {
                 Dato = dato;
                 Siguiente = null;
