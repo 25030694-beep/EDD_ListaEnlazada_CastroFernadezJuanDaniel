@@ -1,271 +1,450 @@
-﻿using ListaEnlazada.Logica;
-using System.Diagnostics;
+﻿using System;
 using System.Text;
 
-public class Program
+namespace ListaEnlazada.Logica
 {
-    private static void Main(string[] args)
+    public class MiListaEnlazada
     {
-        Console.OutputEncoding = Encoding.UTF8;
-        MiListaEnlazada lista = new MiListaEnlazada();
-        StringBuilder hist = new StringBuilder();
-        //aca van los mnj
+        private Nodo _inicio;
+        private Nodo _fin;
+        private int _cant;
+        private int _comp;
 
-        int opc = 0;
-        while (opc != 15)
+        public MiListaEnlazada()
         {
-            MostrarMenu();
-            Console.WriteLine(hist); //aca historial debajo del menu
-            opc = LeerEntero("Ingresa opcion: ");
+            _inicio = null;
+            _fin = null;
+            _cant = 0;
+        }
 
-            switch (opc)
+        public bool vacia => _cant == 0;
+        public int Cant => _cant;
+        public int Comp => _comp;
+
+
+        public void Agregar(int num)
+        {
+            Nodo nvo = new Nodo(num);
+            if (vacia)
             {
-                case 1: //agg
-                    {
-                        int num = LeerEntero("Número a agregar: ");
-                        Stopwatch sw = Stopwatch.StartNew();
-                        lista.Agregar(num);
-                        sw.Stop();
-                        hist.AppendLine("-- Se agregó el " + num);
-                        hist.AppendLine(Tiempo(sw));
-                        break;
-                    }
-                //insertaar
-                case 2:
-                    {
-                        int num = LeerEntero("Número a insertar: ");
-                        int posic = LeerEntero("Posición: ");
-                        Stopwatch sw = Stopwatch.StartNew();
-                        lista.Insertar(num, posic);
-                        sw.Stop();
-                        hist.AppendLine("-- Se insertó el " + num + " en la posición " + posic);
-                        hist.AppendLine(Tiempo(sw));
-                        break;
-                    }
-                case 3:
-                    //remover por la posicion o con el  valor
-                    {
-                        int modo = LeerEntero("Eliminar por 1) Posición ---  2) Valor: ");
-                        if (modo == 1)
-                        {
-                            int posic = LeerEntero("Posición a eliminar: ");
-                            Stopwatch sw = Stopwatch.StartNew();
-                            bool ok = lista.Eliminar(posic);
-                            sw.Stop();
-                            if (ok)
-                            {
-                                hist.AppendLine("-- Se eliminó el elemento de la posición " + posic);
-                            }
-                            else
-                            {
-                                hist.AppendLine("-- No se pudo eliminar: la posición no existe o la lista está vacía");
-                            }
-                            hist.AppendLine(Tiempo(sw));
-                        }
-                        else
-                        {
-                            int val = LeerEntero("Valor a eliminar: ");
-                            Stopwatch sw = Stopwatch.StartNew();
-                            bool ok = lista.EliminarValor(val);
-                            sw.Stop();
-                            if (ok)
-                            {
-                                hist.AppendLine("-- Se eliminó el valor " + val);
-                            }
-                            else
-                            {
-                                hist.AppendLine("-- El valor " + val + " no existe en la lista");
-                            }
-                            hist.AppendLine(Tiempo(sw));
-                        }
-                        break;
-                    }
-                case 4:
-                    //cambiar 
-                    {
-                        int posic = LeerEntero("Posición a modificar: ");
-                        int num = LeerEntero("Nuevo valor: ");
-                        Stopwatch sw = Stopwatch.StartNew();
-                        bool ok = lista.Cambiar(posic, num);
-                        sw.Stop();
-                        if (ok)
-                        {
-                            hist.AppendLine("-- Se cambió la posición " + posic + " por el valor " + num);
-                        }
-                        else
-                        {
-                            hist.AppendLine("-- No se pudo cambiar: la posición " + posic + " no existe");
-                        }
-                        hist.AppendLine(Tiempo(sw));
-                        break;
-                    }
-                case 5:
-                    //ver los elementos 
-                    AgregarLista(hist, "Lista", lista);
-                    break;
-                case 6:
-                    //llenarr aleatoriamente
-                    {
-                        int total = LeerEntero("Cantidad de registros: ");
-                        int min = LeerEntero("Valor mínimo: ");
-                        int max = LeerEntero("Valor máximo: ");
-                        Stopwatch sw = Stopwatch.StartNew();
-                        lista.Llenar(total, min, max);
-                        sw.Stop();
-                        hist.AppendLine("-- Lista se lleno con " + lista.Cant + " números aleatorios");
-                        hist.AppendLine(Tiempo(sw));
-                        break;
-                    }
-                case 7:
-                    //pares
-                    {
-                        Stopwatch sw = Stopwatch.StartNew();
-                        MiListaEnlazada pares = lista.ObtenerPares();
-                        sw.Stop();
-                        AgregarLista(hist, "Pares ", pares);
-                        hist.AppendLine(Tiempo(sw));
-                        break;
-                    }
-                case 8:
-                    //primos
-                    {
-                        Stopwatch sw = Stopwatch.StartNew();
-                        MiListaEnlazada primos = lista.ObtenerPrimos();
-                        sw.Stop();
-                        AgregarLista(hist, "Primos ", primos);
-                        hist.AppendLine(Tiempo(sw));
-                        break;
-                    }
+                _inicio = nvo;
+                _fin = nvo;
+            }
+            else
+            {
+                _fin.Siguiente = nvo;
+                _fin = nvo;
+            }
+            _cant++;
+        }
 
-                //comit 5 creo 
-                //hasta el 11
-                case 9:
-                    //busqueda por posicion 
+        public void Insertar(int num, int posic)
+        {
+            if (posic >= _cant)
+            {
+                Agregar(num);
+                return;
+            }
+
+            Nodo nvo = new Nodo(num);
+            if (posic <= 0)
+            {
+                nvo.Siguiente = _inicio;
+                _inicio = nvo;
+            }
+            else
+            {
+                Nodo ant = ObtenerNodo(posic - 1);
+                nvo.Siguiente = ant.Siguiente;
+                ant.Siguiente = nvo;
+            }
+            _cant++;
+        }
+
+        //eliminae por posición, nos da  true si se elimino o false si la posición no existe
+        public bool Eliminar(int posic)
+        {
+            if (vacia)
+            {
+                return false;
+            }
+            if (posic < 0 || posic >= _cant)
+            {
+                return false;
+            }
+
+            if (posic == 0)
+            {
+                _inicio = _inicio.Siguiente;
+                if (_inicio == null)
+                {
+                    _fin = null;
+                }
+            }
+            else
+            {
+                Nodo ant = ObtenerNodo(posic - 1);
+                Nodo elim = ant.Siguiente;
+                ant.Siguiente = elim.Siguiente;
+                if (elim == _fin)
+                {
+                    _fin = ant;
+                }
+            }
+            _cant--;
+            return true;
+        }
+
+        public override string ToString()
+        {
+            if (vacia)
+            {
+                return "La lista está vacía";
+            }
+
+            StringBuilder sal = new StringBuilder();
+            int cont = 0;
+            Nodo act = _inicio;
+            while (act != null)
+            {
+                sal.Append(' ').Append(act.Dato).Append('\t');
+                cont++;
+                if (cont > 9)
+                {
+                    cont = 0;
+                    sal.Append('\n');
+                }
+                act = act.Siguiente;
+            }
+            return sal.ToString();
+        }
+
+        private Nodo ObtenerNodo(int posic)
+        {
+            Nodo act = _inicio;
+            for (int i = 0; i < posic; i++)
+            {
+                act = act.Siguiente;
+            }
+            return act;
+        }
+
+        //commit 3
+        public bool EsPar(int num)
+        {
+            return num % 2 == 0;
+        }
+
+        public bool EsPrimo(int num)
+        {
+            if (num < 2) return false;
+            if (num == 2) return true;
+            if (num % 2 == 0) return false;
+
+            for (int i = 3; (long)i * i <= num; i += 2)
+            {
+                if (num % i == 0)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public MiListaEnlazada ObtenerPares()
+        {
+            MiListaEnlazada pares = new MiListaEnlazada();
+            Nodo act = _inicio;
+            while (act != null)
+            {
+                if (EsPar(act.Dato))
+                {
+                    pares.Agregar(act.Dato);
+                }
+                act = act.Siguiente;
+            }
+            return pares;
+        }
+
+        public MiListaEnlazada ObtenerPrimos()
+        {
+            MiListaEnlazada primos = new MiListaEnlazada();
+            Nodo act = _inicio;
+            while (act != null)
+            {
+                if (EsPrimo(act.Dato))
+                {
+                    primos.Agregar(act.Dato);
+                }
+                act = act.Siguiente;
+            }
+            return primos;
+        }
+
+        //commit 4
+        //aca elimina el  valor 
+        public bool EliminarValor(int val)
+        {
+            Nodo primero = null;
+            Nodo nuevo = _inicio;
+
+            while (nuevo != null)
+            {
+                if (nuevo.Dato == val)
+                {
+                    if (primero == null)
                     {
-                        int val = LeerEntero("Valor a buscar: ");
-                        Stopwatch sw = Stopwatch.StartNew();
-                        int pos = lista.BusquedaSecuencial(val);
-                        sw.Stop();
-                        if (pos >= 0)
-                        {
-                            hist.AppendLine("-- El " + val + " se encontró en la posición " + pos);
-                        }
-                        else
-                        {
-                            hist.AppendLine("-- El " + val + " no se encontró en la lista");
-                        }
-                        hist.AppendLine(Tiempo(sw));
-                        break;
+                        _inicio = nuevo.Siguiente;
                     }
-                case 10:
-                    //busqueda por posicion pero con comparaciones 
+                    else
                     {
-                        int val = LeerEntero("Valor a buscar: ");
-                        Stopwatch sw = Stopwatch.StartNew();
-                        int pos = lista.BusquedaSecuencialMejorada(val);
-                        sw.Stop();
-                        if (pos >= 0)
-                        {
-                            hist.AppendLine("-- El " + val + " se encontró en la posición " + pos);
-                        }
-                        else
-                        {
-                            hist.AppendLine("-- El " + val + " no se encontró en la lista");
-                        }
-                        hist.AppendLine("   Comparaciones realizadas: " + lista.Comp);
-                        hist.AppendLine(Tiempo(sw));
-                        break;
+                        primero.Siguiente = nuevo.Siguiente;
                     }
-                case 11:
-                    //buscar todas las veces que sale un num
+                    if (nuevo == _fin)
                     {
-                        int val = LeerEntero("Valor a buscar: ");
-                        Stopwatch sw = Stopwatch.StartNew();
-                        MiListaEnlazada posiciones = lista.BuscarTodos(val);
-                        sw.Stop();
-                        if (posiciones.vacia)
-                        {
-                            hist.AppendLine("-- El " + val + " no se encontró en la lista");
-                        }
-                        else
-                        {
-                            hist.AppendLine("-- El " + val + " aparece " + posiciones.Cant + " veces");
-
-                            //  quitar como comentario cuando sean pocos registros o poner un if pa que se vea
-                            //  solo cuando sean menos de 10 o solo se muestres los primeros 10
-                            hist.AppendLine("   Posiciones: " + posiciones.ComoTexto());
-                        }
-                        hist.AppendLine(Tiempo(sw));
-                        break;
+                        _fin = primero;
                     }
-                //sig parte 
+                    _cant--;
+                    return true;
+                }
+                primero = nuevo;
+                nuevo = nuevo.Siguiente;
+            }
+            return false;
+        }
 
-                case 15:
-                    break;
+        //
+        public bool Cambiar(int posic, int nvoValor)
+        {
+            if (posic < 0 || posic >= _cant)
+            {
+                return false;
+            }
+            Nodo act = ObtenerNodo(posic);
+            act.Dato = nvoValor;
+            return true;
+        }
 
 
-                default:
-                    hist.AppendLine("-- Opcion no válida.");
-                    break;
+        //vaciar list  y llenar con num aleatorios ww
+        public void Llenar(int total, int min, int max)
+        {
+            //se cambian los valores cuando el primero es mayor que el segundo 
+
+
+            if (min > max)
+            {
+                int x = min;
+                min = max;
+                max = x;
+            }
+
+            _inicio = null;
+            _fin = null;
+            _cant = 0;
+
+            Random rnd = new Random();
+            for (int i = 0; i < total; i++)
+            {
+                Agregar(rnd.Next(min, max));
             }
         }
-        Console.WriteLine("Saliste, adioooos");
-    }
 
-    private static void MostrarMenu()
-    {
-        Console.Clear();
-        Console.WriteLine("---LISTA ENLAZADA---");
-        Console.WriteLine(" 1.-Agregar");
-        Console.WriteLine(" 2.-Insertar");
-        Console.WriteLine(" 3.-Eliminar");
-        Console.WriteLine(" 4.-Cambiar");
-        Console.WriteLine(" 5.-Mostrar Lista");
-        Console.WriteLine(" 6.-Llenar Aleatoriamente");
-        Console.WriteLine(" 7.-Obtener Pares");
-        Console.WriteLine(" 8.-Obtener Primos");
-        Console.WriteLine(" 9.-Búsqueda Secuencial");
-        Console.WriteLine("10.-Búsqueda Mejorada");
-        Console.WriteLine("11.-Buscar Todos");
-        //12
-        //13
-        //14
-        Console.WriteLine("15.-Salir\n");
-
-    }
-
-    private static int LeerEntero(string msj)
-    {
-        while (true)
+        //commit 5
+        //recorree nodo por nodo
+        public int BusquedaSecuencial(int val)
         {
-            Console.Write(msj);
-            if (int.TryParse(Console.ReadLine(), out int num))
+            Nodo act = _inicio;
+            int posic = 0;
+            while (act != null)
             {
-                return num;
+                if (act.Dato == val)
+                {
+                    return posic;
+                }
+                act = act.Siguiente;
+                posic++;
             }
-            Console.WriteLine("ingresa un numero entero");
+            return -1;
         }
+
+        //igual  que la anterior pero cuenta las comparaciones 
+        public int BusquedaSecuencialMejorada(int val)
+        {
+            //agg comp al inicio 
+            _comp = 0;
+            Nodo act = _inicio;
+            int posic = 0;
+            while (act != null)
+            {
+                _comp++;
+                if (act.Dato == val)
+                {
+                    return posic;
+                }
+                act = act.Siguiente;
+                posic++;
+            }
+            return -1;
+        }
+
+        //busca todos los numero iguales que salen             
+        public MiListaEnlazada BuscarTodos(int val)
+        {
+            MiListaEnlazada posiciones = new MiListaEnlazada();
+            Nodo act = _inicio;
+            int posic = 0;
+            while (act != null)
+            {
+                if (act.Dato == val)
+                {
+                    posiciones.Agregar(posic);
+                }
+                act = act.Siguiente;
+                posic++;
+            }
+            return posiciones;
+        }
+
+        //mejorar 
+        //si funciona pero se ven todos los registros 
+        //asi que clausurado, cambiar despues 
+        public string ComoTexto()
+        {
+            StringBuilder sal = new StringBuilder();
+            Nodo act = _inicio;
+            // while (act != null)//cambiar para que solo se muestren
+
+            int count = 0;
+            while (act != null)   //asi da error en la linea de abajo  con || cant > 10
+            {
+                sal.Append(act.Dato);
+                if (act.Siguiente != null)
+                {
+                    sal.Append(", ");
+                }
+                act = act.Siguiente;
+                count++;
+                if (count >= 10) //aca ya jalaaaaaaa
+                {
+                    sal.Append("etc...");
+                    return sal.ToString();
+
+                }
+            }
+            return sal.ToString();
+        }
+
+
+
+
+        //Burbuja: compara cada nodo con el siguiente y los intercambia si estan al revés.
+        //En cada pasada el mayor se va al final. Si una pasada no cambia nada, ya está ordenada
+        public void OrdenamientoBurbuja()
+        {
+            if (_cant < 2)
+            {
+                return;
+            }
+
+            int lim = _cant;
+            bool camb = true;
+            while (camb)
+            {
+                camb = false;
+                Nodo act = _inicio;
+                for (int i = 0; i < lim - 1; i++)
+                {
+                    if (act.Dato > act.Siguiente.Dato)
+                    {
+                        Intercambiar(act, act.Siguiente);
+                        camb = true;
+                    }
+                    act = act.Siguiente;
+                }
+                lim--;
+            }
+        }
+
+        //en cada recorrido busca el valor min y lo pone al inicio de lo que falta ordenar
+        public void OrdenamientoSeleccion()
+        {
+            Nodo i = _inicio;
+            while (i != null)
+            {
+                Nodo min = i;
+                Nodo j = i.Siguiente;
+                while (j != null)
+                {
+                    if (j.Dato < min.Dato)
+                    {
+                        min = j;
+                    }
+                    j = j.Siguiente;
+                }
+                if (min != i)
+                {
+                    Intercambiar(i, min);
+                }
+                i = i.Siguiente;
+            }
+        }
+
+        //Inserción: toma cada nodo de la lista y lo enlaza en su posición correcta
+        //dentro de una lista nueva (ord) que siempre va ordenada
+        public void OrdenamientoInsercion()
+        {
+            if (_cant < 2)
+            {
+                return;
+            }
+
+            Nodo ord = null;
+            Nodo act = _inicio;
+
+            while (act != null)
+            {
+                Nodo sig = act.Siguiente; //se guarda el siguiente antes de mover el nodo
+
+                if (ord == null || act.Dato < ord.Dato)
+                {
+                    //va al inicio de la lista ordenada
+                    act.Siguiente = ord;
+                    ord = act;
+                }
+                else
+                {
+                    //se busca el nodo después del cual debe ir
+                    Nodo aux = ord;
+                    while (aux.Siguiente != null && aux.Siguiente.Dato <= act.Dato)
+                    {
+                        aux = aux.Siguiente;
+                    }
+                    act.Siguiente = aux.Siguiente;
+                    aux.Siguiente = act;
+                }
+                act = sig;
+            }
+
+            _inicio = ord;
+
+            //como el orden cambió, se busca de nuevo el último nodo
+            Nodo ult = _inicio;
+            while (ult.Siguiente != null)
+            {
+                ult = ult.Siguiente;
+            }
+            _fin = ult;
+        }
+
+        //cambia los datos de dos nodos
+        private void Intercambiar(Nodo a, Nodo b)
+        {
+            int x = a.Dato;
+            a.Dato = b.Dato;
+            b.Dato = x;
+        }
+
+
     }
-    //tiempo
-    private static string Tiempo(Stopwatch sw)
-    {
-        long ns = (long)(sw.ElapsedTicks * (1000000000.0 / Stopwatch.Frequency));
-        long min = ns / 60000000000;
-        long resto = ns % 60000000000;
-        long seg = resto / 1000000000;
-        resto = resto % 1000000000;
-        long ms = resto / 1000000;
-        long nano = resto % 1000000;
-        return "   Tiempo: " + min + " min-- " + seg + " s-- " + ms + " ms-- " + nano + " ns   (total: " + ns + " ns)";
-    }
-
-
-
-    //muestra la lista siempre
-    private static void AgregarLista(StringBuilder hist, string titulo, MiListaEnlazada l)
-    {
-        hist.AppendLine("-- " + titulo + " (" + l.Cant + " elementos):");
-        hist.AppendLine(l.ToString());
-    }
-
 }
